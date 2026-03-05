@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-03-05
+
+### Changed
+- Migrated from `gog` CLI to `gws` CLI (googleworkspace/cli) for all Google API access
+- RFC 2822 header values sanitized against CRLF injection in outbound email construction
+- Calendar event fetches now use `Promise.allSettled` so one failing calendar doesn't drop all results
+- Send/create/update methods throw on missing response IDs instead of silently falling back
+
 ## [0.2.0] - 2026-02-26
 
 ### Added
@@ -40,6 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Contained upstream provider failures behind stable API error responses
 - Hardened replay marker safety and related auth edge cases
 
-[Unreleased]: https://github.com/second-coffee/gshield/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/second-coffee/gshield/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/second-coffee/gshield/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/second-coffee/gshield/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/second-coffee/gshield/releases/tag/v0.1.0
