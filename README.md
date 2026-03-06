@@ -16,7 +16,7 @@ gshield limits the blast radius. Instead of raw OAuth, the agent gets a narrow A
 
 ## What gshield can access
 
-gshield uses a Google account authorized via [`gog`](https://github.com/steipete/gogcli), which handles OAuth. The permissions required depend on which surfaces you enable:
+gshield uses a Google account authorized via [`gws`](https://github.com/googleworkspace/cli), which handles OAuth. The permissions required depend on which surfaces you enable:
 
 | Surface | Google permission needed |
 |---------|--------------------------|
@@ -60,7 +60,7 @@ gshield
   ├─ authenticates the caller
   ├─ checks rate limit
   ├─ clamps time ranges to policy bounds
-  ├─ calls Google via gog
+  ├─ calls Google via gws
   ├─ filters/redacts response per policy
   ├─ writes audit log entry
   └─ returns sanitized JSON
@@ -96,13 +96,13 @@ npm install
 
 ### 2. Authorize Google access
 
-gshield uses [`gog`](https://github.com/steipete/gogcli) to talk to Google. Install it and authorize the account you want the agent to use:
+gshield uses [`gws`](https://github.com/googleworkspace/cli) to talk to Google. Install it and authorize the account you want the agent to use:
 
 ```bash
-gog auth --account you@gmail.com
+gws auth login --account you@gmail.com
 ```
 
-This stores OAuth tokens locally for `gog` to use. gshield never touches them directly.
+This stores OAuth tokens locally for `gws` to use. gshield never touches them directly.
 
 ### 3. Generate config
 
@@ -214,7 +214,7 @@ These wire gshield to your Google account and control how it listens.
 
 | Key | Default | Description |
 |-----|---------|-------------|
-| `gmail.account` | *(required)* | Gmail address `gog` is authorized for |
+| `gmail.account` | *(required)* | Gmail address `gws` is authorized for |
 | `calendar.ids` | `["primary"]` | Calendar IDs to query. Find a calendar's ID in Google Calendar settings. Agents can request a subset but cannot go outside this list |
 | `server.port` | `8787` | Port to listen on |
 | `server.bind` | `127.0.0.1` | Interface to bind. Keep as loopback unless behind a reverse proxy |
@@ -278,7 +278,7 @@ Run wrapper under a **dedicated local user** separate from the agent account so 
 
 ### Linux (systemd user service)
 1. Create dedicated user (`wrappersvc`) and install config/secrets under that user home.
-2. Log in as `wrappersvc`, run `gog` auth for Gmail/Calendar once.
+2. Log in as `wrappersvc`, run `gws` auth for Gmail/Calendar once.
 3. Create `~/.config/systemd/user/secure-wrapper.service`:
 
 ```ini

@@ -6,7 +6,7 @@ import { clampCalendarRange, clampEmailDays, allowedRecipient, allowedCalendarFo
 import { classifyAuthSensitive } from './redaction.ts';
 import { logAudit } from './audit.ts';
 import { consumeSendQuota, consumeCalendarQuota } from './rate-limit.ts';
-import { GogProvider, MockProvider, type Provider } from './provider.ts';
+import { GwsProvider, MockProvider, type Provider } from './provider.ts';
 import type { WrapperConfig } from './types.ts';
 
 function asErr(c: any, status: number, error: string) { return c.json({ error }, status); }
@@ -90,7 +90,7 @@ function parseCalendarIds(input: string | null | undefined, fallback: string[]):
 
 export function buildApp(cfg: WrapperConfig, provider?: Provider) {
   const app = new Hono();
-  const p: Provider = provider || (process.env.SECURE_WRAPPER_USE_MOCK === '1' ? new MockProvider() : new GogProvider(cfg.gmail.account, cfg.calendar.ids));
+  const p: Provider = provider || (process.env.SECURE_WRAPPER_USE_MOCK === '1' ? new MockProvider() : new GwsProvider(cfg.gmail.account, cfg.calendar.ids));
 
   app.onError((err, c) => {
     const principal = c.get('principal') || 'unknown';
