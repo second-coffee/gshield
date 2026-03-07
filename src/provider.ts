@@ -88,7 +88,6 @@ export class GwsProvider implements Provider {
 
   async getUnreadEmails(days: number): Promise<EmailItem[]> {
     const listStdout = await this.exec('gws', [
-      '--account', this.account,
       'gmail', 'users', 'messages', 'list',
       '--params', JSON.stringify({ userId: 'me', q: `in:inbox is:unread newer_than:${days}d`, maxResults: 50 }),
     ]);
@@ -99,7 +98,6 @@ export class GwsProvider implements Provider {
     const results = await Promise.allSettled(
       stubs.map((stub) =>
         this.exec('gws', [
-          '--account', this.account,
           'gmail', 'users', 'messages', 'get',
           '--params', JSON.stringify({ userId: 'me', id: stub.id, format: 'full' }),
         ])
@@ -145,7 +143,6 @@ export class GwsProvider implements Provider {
     const uniqueIds = [...new Set(ids)];
     const results = await Promise.allSettled(uniqueIds.map(async (calendarId) => {
       const stdout = await this.exec('gws', [
-        '--account', this.account,
         'calendar', 'events', 'list',
         '--params', JSON.stringify({ calendarId, timeMin, timeMax }),
       ]);
@@ -159,7 +156,6 @@ export class GwsProvider implements Provider {
   async sendReply(input: { threadId: string; to: string; subject: string; body: string }): Promise<{ id: string }> {
     const raw = Buffer.from(buildRaw(input.to, input.subject, input.body, input.threadId)).toString('base64url');
     const stdout = await this.exec('gws', [
-      '--account', this.account,
       'gmail', 'users', 'messages', 'send',
       '--params', JSON.stringify({ userId: 'me' }),
       '--json', JSON.stringify({ raw, threadId: input.threadId }),
@@ -172,7 +168,6 @@ export class GwsProvider implements Provider {
   async sendNew(input: { to: string; subject: string; body: string }): Promise<{ id: string }> {
     const raw = Buffer.from(buildRaw(input.to, input.subject, input.body)).toString('base64url');
     const stdout = await this.exec('gws', [
-      '--account', this.account,
       'gmail', 'users', 'messages', 'send',
       '--params', JSON.stringify({ userId: 'me' }),
       '--json', JSON.stringify({ raw }),
@@ -198,7 +193,6 @@ export class GwsProvider implements Provider {
     if (input.attendees?.length) body.attendees = input.attendees.map(email => ({ email }));
     if (input.location) body.location = input.location;
     const stdout = await this.exec('gws', [
-      '--account', this.account,
       'calendar', 'events', 'insert',
       '--params', JSON.stringify(params),
       '--json', JSON.stringify(body),
@@ -221,11 +215,7 @@ export class GwsProvider implements Provider {
     if (input.location) patchBody.location = input.location;
 
     if (input.addAttendees?.length) {
-      // Read-modify-write: fetch existing event, merge attendees, then patch.
-      // No ETag support — concurrent updates can lose attendees.
-      // Acceptable for single-agent proxy use case.
       const getStdout = await this.exec('gws', [
-        '--account', this.account,
         'calendar', 'events', 'get',
         '--params', JSON.stringify({ calendarId: input.calendarId, eventId: input.eventId }),
       ]);
@@ -245,7 +235,6 @@ export class GwsProvider implements Provider {
     const params: Record<string, string> = { calendarId: input.calendarId, eventId: input.eventId };
     if (input.sendUpdates) params.sendUpdates = input.sendUpdates;
     const stdout = await this.exec('gws', [
-      '--account', this.account,
       'calendar', 'events', 'patch',
       '--params', JSON.stringify(params),
       '--json', JSON.stringify(patchBody),

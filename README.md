@@ -99,6 +99,7 @@ npm install
 gshield uses [`gws`](https://github.com/googleworkspace/cli) to talk to Google. Install it and authorize the account you want the agent to use:
 
 ```bash
+npm install -g @googleworkspace/cli
 gws auth login --account you@gmail.com
 ```
 
@@ -314,6 +315,16 @@ Create `~/Library/LaunchAgents/com.local.secure-wrapper.plist` under dedicated u
 
 ## Tests
 
+Unit tests (mocked, no Google account needed):
+
 ```bash
 npm test
 ```
+
+Integration tests (requires a real Gmail account with `gws` authenticated):
+
+```bash
+GMAIL_ACCOUNT=you@gmail.com npm run test:integration
+```
+
+The integration tests send emails to `+` addressed variants of your account (e.g. `you+test1@gmail.com`), create and delete calendar events, and clean up after themselves.

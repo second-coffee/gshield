@@ -118,12 +118,10 @@ test('sendReply constructs RFC 2822 with In-Reply-To and threadId', async () => 
   assert.equal(result.id, 'sent-1');
 
   const args = m.calls[0].args;
-  assert.equal(args[0], '--account');
-  assert.equal(args[1], 'test@gmail.com');
-  assert.equal(args[2], 'gmail');
-  assert.equal(args[3], 'users');
-  assert.equal(args[4], 'messages');
-  assert.equal(args[5], 'send');
+  assert.equal(args[0], 'gmail');
+  assert.equal(args[1], 'users');
+  assert.equal(args[2], 'messages');
+  assert.equal(args[3], 'send');
 
   // Verify --json includes threadId
   const jsonIdx = args.indexOf('--json');
